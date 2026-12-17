@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
 .J{--c:#1f5eff}.D{--c:#0b8f5a}
 
-.pin{background:var(--c);color:#fff;border-radius:16px;padding:5px 10px 5px 5px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #0006;cursor:pointer;position:relative;display:flex;align-items:center;gap:5px}
+.pin{background:var(--c);color:#fff;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #0006;cursor:pointer;position:relative;display:flex;align-items:center;gap:5px}
 .pin i,.num{font-style:normal;background:#fff;color:var(--c);border-radius:50%;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;font-weight:700}
 .pin:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--c)}
 .pin.on{--c:#e8462b;transform:scale(1.12);transform-origin:50% 100%}
@@ -134,7 +134,7 @@ $('body').onclick=e=>{
 kakao.maps.load(()=>{
   map=new kakao.maps.Map($('map'),{center:new kakao.maps.LatLng(L[0].lat,L[0].lng),level:7});
   L.forEach((d,i)=>{
-    const el=document.createElement('div');el.className='pin '+d.area;el.innerHTML='<i>'+d.n+'</i>'+won(d.rent);
+    const el=document.createElement('div');el.className='pin '+d.area;el.textContent=won(d.deposit)+' / '+won(d.rent);
     el.onclick=()=>select(i);
     const ov=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(d.lat,d.lng),content:el,yAnchor:1.25,zIndex:1});ov.setMap(map);
     pins.push({el,ov});
