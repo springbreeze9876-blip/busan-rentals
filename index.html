@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Busan Rentals</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1c2430;font-size:15px}
+button{font:inherit;color:inherit;cursor:pointer}
+#map{position:absolute;inset:0}
+.chips{position:absolute;z-index:5;left:0;right:0;top:calc(10px + env(safe-area-inset-top));display:flex;gap:6px;padding:0 10px 6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{border:0;background:#fff;border-radius:18px;padding:8px 13px;font-size:13px;font-weight:600;box-shadow:0 1px 6px #0003;min-height:36px;white-space:nowrap;flex:none}
+.chips button.on{background:#1c2430;color:#fff}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.J{--c:#1f5eff}.D{--c:#0b8f5a}
+
+.pin{background:var(--c);color:#fff;border-radius:16px;padding:5px 10px 5px 5px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px #0006;cursor:pointer;position:relative;display:flex;align-items:center;gap:5px}
+.pin i,.num{font-style:normal;background:#fff;color:var(--c);border-radius:50%;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;font-weight:700}
+.pin:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--c)}
+.pin.on{--c:#e8462b;transform:scale(1.12);transform-origin:50% 100%}
+
+#sheet{position:absolute;z-index:6;left:0;right:0;bottom:0;height:62%;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -4px 18px #0004;transform:translateY(105%);transition:transform .25s,height .25s;display:flex;flex-direction:column}
+#sheet.open{transform:none}#sheet.full{height:calc(100% - 20px - env(safe-area-inset-top))}
+#grip{border:0;background:none;width:100%;padding:8px 0 4px;flex:none}#grip:before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#cfd5de;margin:0 auto}
+#hd{flex:none;padding:0 16px 10px;display:flex;align-items:center;gap:8px}
+#hd .t{flex:1;min-width:0}
+#hd h2{margin:0;font-size:20px;line-height:1.2;display:flex;align-items:center;gap:8px}
+#hd h2 .num{flex:none;background:var(--c);color:#fff;min-width:24px;height:24px;line-height:24px;font-size:13px}
+#hd .ko{font-size:13px;color:#5b6675;margin-top:2px}
+.nav{display:flex;gap:4px;flex:none}
+.nav button{border:1px solid #dfe4ea;background:#fff;border-radius:10px;width:38px;height:38px;font-size:20px;line-height:1}
+#body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 16px calc(20px + env(safe-area-inset-bottom))}
+.g{display:grid;gap:8px;margin-bottom:8px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.g div{background:#f4f6fa;border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
+.g small{display:block;font-size:11px;color:#5b6675}
+.g b{display:block;font-size:16px;margin-top:1px;white-space:nowrap}
+.price b{font-size:20px}
+.price .rent{background:#1c2430;color:#fff}.price .rent small{color:#c5ccd6}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin:14px -16px 0;padding:0 16px 4px}
+.strip img{flex:none;height:170px;width:auto;max-width:82%;object-fit:cover;border-radius:10px;scroll-snap-align:center;background:#eef1f5;cursor:zoom-in}
+.strip.plan img{object-fit:contain;background:#fff;border:1px solid #e3e7ed}
+.ref{font-size:12px;background:#fff6e0;border-radius:8px;padding:5px 9px;margin:14px 0 -8px;color:#6b4e00;display:inline-block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{background:#eef4ff;color:#17408f;border-radius:14px;padding:5px 10px;font-size:13px}
+.kakao{display:block;text-align:center;text-decoration:none;background:#fee500;color:#191600;font-weight:700;border-radius:12px;padding:12px 8px;margin-top:16px}
+.foot{font-size:11px;color:#8791a0;margin:10px 0 0;text-align:center}
+.row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #edf0f4;cursor:pointer}
+.row .num{flex:none;background:var(--c);color:#fff;min-width:26px;height:26px;line-height:26px;font-size:13px}
+.row .m{flex:1;min-width:0}.row .m b{display:block}.row .m small{color:#5b6675}
+.row .p{flex:none;text-align:right;font-weight:700}.row .p small{display:block;font-weight:400;color:#5b6675}
+
+#lb{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#lb.open{display:flex}
+#lbbar{flex:none;display:flex;justify-content:space-between;align-items:center;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px;font-size:14px}
+#lbbar button{border:0;background:#fff2;color:#fff;border-radius:50%;width:44px;height:44px;font-size:22px}
+#lbs{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+#lbs div{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+#lbs img{max-width:100%;max-height:100%;object-fit:contain}
+
+@media(min-width:800px){
+ #sheet,#sheet.full{left:auto;top:0;height:100%;width:430px;border-radius:0}
+ #sheet{transform:translateX(105%)}#grip{display:none}#hd{padding-top:16px}
+ .chips{right:440px}
+}
+</style></head><body>
+<div id="map"></div>
+<div class="chips" id="chips"></div>
+<section id="sheet">
+ <button id="grip" aria-label="Expand or collapse"></button>
+ <div id="hd"></div>
+ <div id="body"></div>
+</section>
+<div id="lb"><div id="lbbar"><span id="lbn"></span><button id="lbx" aria-label="Close">×</button></div><div id="lbs"></div></div>
+<script>const L=[{"id": "2667207520", "area": "J", "name_en": "Haeundae Hillstate We've", "name_ko": "해운대힐스테이트위브", "dong": "T-103", "addr_en": "Jung-dong", "deposit": 50000000, "rent": 2500000, "maint": 400000, "floor": ["Mid floor", "16–30F of 45"], "ex": 105.88, "rooms": 3, "baths": 2, "movein": ["Feb 26, 2027", "negotiable"], "lat": 35.160055, "lng": 129.179053, "photos": ["img/2667207520/ref01.jpg", "img/2667207520/ref02.jpg", "img/2667207520/ref03.jpg", "img/2667207520/ref04.jpg", "img/2667207520/ref05.jpg", "img/2667207520/ref06.jpg"], "ref": "Same building & layout, different unit", "plans": ["img/2667207520/plan03.jpg", "img/2667207520/plan02.jpg", "img/2667207520/plan01.jpg"], "notes": ["South-facing", "Open view · no tower in front", "Sea & Gwangan Bridge view", "Gym · sauna · golf range"], "asof": "Dec 17, 2026", "n": 1}, {"id": "2667542536", "area": "J", "name_en": "Dalmaji Kyungdong Merville", "name_ko": "달맞이경동메르빌", "dong": "101", "addr_en": "Jung-dong", "deposit": 30000000, "rent": 2100000, "maint": 300000, "floor": ["Low floor", "1–5F of 17"], "ex": 163.07, "rooms": 4, "baths": 2, "movein": ["Early Mar 2027", "negotiable"], "lat": 35.15976, "lng": 129.17365, "photos": ["img/2667542536/ref01.jpg", "img/2667542536/ref02.jpg", "img/2667542536/ref03.jpg", "img/2667542536/ref04.jpg", "img/2667542536/ref05.jpg", "img/2667542536/ref06.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2667542536/plan03.jpg", "img/2667542536/plan02.jpg", "img/2667542536/plan01.jpg"], "notes": ["New living-room windows", "Renovated, clean unit", "Bright, good sunlight", "Move-in date negotiable"], "asof": "Dec 17, 2026", "n": 2}, {"id": "2663886564", "area": "J", "name_en": "Haeundae Jungdong Switzen", "name_ko": "해운대중동스위첸", "dong": "101", "addr_en": "Jung-dong", "deposit": 30000000, "rent": 2000000, "maint": 220000, "floor": ["Mid floor", "12–22F of 34"], "ex": 84.95, "rooms": 3, "baths": 2, "movein": ["Now", ""], "lat": 35.165065, "lng": 129.168657, "photos": ["img/2663886564/p01.jpg", "img/2663886564/p02.jpg", "img/2663886564/p03.jpg", "img/2663886564/p04.jpg", "img/2663886564/p05.jpg", "img/2663886564/p06.jpg", "img/2663886564/p07.jpg", "img/2663886564/p08.jpg"], "ref": "", "plans": ["img/2663886564/plan01.jpg"], "notes": ["Ocean view", "Open, unblocked view", "New build (Oct 2023)", "Self-park garage", "Gym · golf range · laundry", "Move-in date negotiable"], "asof": "Dec 17, 2026", "n": 3}, {"id": "2666483998", "area": "J", "name_en": "Iaan Haeundae", "name_ko": "이안해운대", "dong": "101", "addr_en": "Jung-dong", "deposit": 30000000, "rent": 1200000, "maint": 300000, "floor": ["Mid floor", "12–22F of 33"], "ex": 90.46, "rooms": 3, "baths": 2, "movein": ["Now", ""], "lat": 35.166858, "lng": 129.167198, "photos": ["img/2666483998/p01.jpg", "img/2666483998/p02.jpg", "img/2666483998/p03.jpg", "img/2666483998/p04.jpg"], "ref": "", "plans": ["img/2666483998/plan03.jpg", "img/2666483998/plan02.jpg", "img/2666483998/plan01.jpg"], "notes": ["Near Jung-dong Stn", "Near E-Mart", "Schools nearby (K-12)", "Near clinics & hospitals"], "asof": "Dec 17, 2026", "n": 4}, {"id": "2665819750", "area": "J", "name_en": "Haeundae Hillstate We've", "name_ko": "해운대힐스테이트위브", "dong": "T-202", "addr_en": "Jung-dong", "deposit": 50000000, "rent": 2500000, "maint": 600000, "floor": ["7F", "of 53"], "ex": 153.57, "rooms": 3, "baths": 2, "movein": ["Dec 28, 2026", "negotiable"], "lat": 35.163351, "lng": 129.182141, "photos": ["img/2665819750/ref01.jpg", "img/2665819750/ref02.jpg", "img/2665819750/ref03.jpg", "img/2665819750/ref04.jpg", "img/2665819750/ref05.jpg", "img/2665819750/ref06.jpg"], "ref": "Same complex & layout, different unit (higher floor)", "plans": ["img/2665819750/plan03.jpg", "img/2665819750/plan02.jpg", "img/2665819750/plan01.jpg"], "notes": ["Southeast-facing", "Extra family room", "Ample storage", "5 A/C units", "Move-in date negotiable"], "asof": "Dec 17, 2026", "n": 5}, {"id": "2666158237", "area": "J", "name_en": "Daewon Apt", "name_ko": "대원", "dong": "102", "addr_en": "Jwa-dong", "deposit": 100000000, "rent": 1800000, "maint": 350000, "floor": ["13F", "of 20"], "ex": 164.94, "rooms": 5, "baths": 2, "movein": ["Dec 31, 2026", "negotiable"], "lat": 35.172934, "lng": 129.180096, "photos": ["img/2666158237/ref01.jpg", "img/2666158237/ref02.jpg", "img/2666158237/ref03.jpg", "img/2666158237/ref04.jpg", "img/2666158237/ref05.jpg", "img/2666158237/ref06.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2666158237/plan01.jpg"], "notes": ["Well kept", "Full renovation planned", "Near Haeundae Paik Hospital", "Move-in date negotiable"], "asof": "Dec 17, 2026", "n": 6}, {"id": "2664292964", "area": "J", "name_en": "Daedong Town", "name_ko": "대동타운", "dong": "507", "addr_en": "Jwa-dong", "deposit": 50000000, "rent": 2500000, "maint": 110089, "floor": ["2F", "of 24"], "ex": 115.64, "rooms": 4, "baths": 2, "movein": ["Now", ""], "lat": 35.176808, "lng": 129.171973, "photos": ["img/2664292964/ref01.jpg", "img/2664292964/ref02.jpg", "img/2664292964/ref03.jpg", "img/2664292964/ref04.jpg", "img/2664292964/ref05.jpg", "img/2664292964/ref06.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2664292964/plan03.jpg", "img/2664292964/plan02.jpg", "img/2664292964/plan01.jpg"], "notes": ["Fully renovated", "All windows replaced", "Marble finishes", "4 system A/C units", "Built-in closets", "Good school district", "Easy road & transit access", "Move-in date negotiable"], "asof": "Dec 17, 2026", "n": 7}, {"id": "2667872800", "area": "J", "name_en": "Kyungnam Honorsville", "name_ko": "경남아너스빌", "dong": "105", "addr_en": "Jwa-dong", "deposit": 50000000, "rent": 1900000, "maint": 350000, "floor": ["13F", "of 16"], "ex": 134.47, "rooms": 4, "baths": 2, "movein": ["Now", "negotiable"], "lat": 35.178321, "lng": 129.167406, "photos": ["img/2667872800/p01.jpg", "img/2667872800/p02.jpg", "img/2667872800/p03.jpg", "img/2667872800/p04.jpg", "img/2667872800/p05.jpg", "img/2667872800/p06.jpg", "img/2667872800/p07.jpg", "img/2667872800/p08.jpg"], "ref": "", "plans": ["img/2667872800/plan03.jpg", "img/2667872800/plan02.jpg", "img/2667872800/plan01.jpg"], "notes": ["Lease term: 1 year", "Partly renovated", "Hanssem kitchen sink redone", "Good view", "Sunny", "Near Yangun elem/middle/high", "Walking trail to Jangsan", "Near Haeundae & Jangsan Stns"], "asof": "Dec 17, 2026", "n": 8}, {"id": "2667953742", "area": "J", "name_en": "Haeundae Hwamok Town", "name_ko": "해운대화목타운", "dong": "108", "addr_en": "Jwa-dong", "deposit": 30000000, "rent": 1700000, "maint": 240000, "floor": ["10F", "of 18"], "ex": 84.36, "rooms": 3, "baths": 2, "movein": ["Late Mar 2027", "negotiable"], "lat": 35.17192, "lng": 129.17909, "photos": ["img/2667953742/ref01.jpg", "img/2667953742/ref02.jpg", "img/2667953742/ref03.jpg", "img/2667953742/ref04.jpg", "img/2667953742/ref05.jpg", "img/2667953742/ref06.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2667953742/plan03.jpg", "img/2667953742/plan02.jpg", "img/2667953742/plan01.jpg"], "notes": ["New floor & wallpaper (planned)", "Plumbing work (planned)", "New kitchen sink (planned)", "Bathroom part-repair (planned)"], "asof": "Dec 17, 2026", "n": 9}, {"id": "2667946206", "area": "J", "name_en": "Haeundae Metro Heights", "name_ko": "해운대메트로하이츠", "dong": "101", "addr_en": "Jung-dong", "deposit": 50000000, "rent": 2000000, "maint": 280000, "floor": ["5F", "of 15"], "ex": 122.05, "rooms": 4, "baths": 2, "movein": ["Feb 10, 2027", "negotiable"], "lat": 35.169736, "lng": 129.170631, "photos": [], "ref": "", "plans": ["img/2667946206/plan03.jpg", "img/2667946206/plan02.jpg", "img/2667946206/plan01.jpg"], "notes": ["Jung-dong Stn 5 min walk", "Fully renovated", "Very clean & quiet", "Near market & supermarket", "Easy parking"], "asof": "Dec 17, 2026", "n": 10}, {"id": "2664713518", "area": "J", "name_en": "LIG Kunyoung Apt", "name_ko": "LIG건영", "dong": "307", "addr_en": "Jwa-dong", "deposit": 50000000, "rent": 2400000, "maint": 300000, "floor": ["High floor", "15F+ of 21"], "ex": 164.76, "rooms": 5, "baths": 2, "movein": ["Now", "negotiable"], "lat": 35.17888, "lng": 129.180456, "photos": ["img/2664713518/p01.jpg", "img/2664713518/p02.jpg", "img/2664713518/p03.jpg", "img/2664713518/p04.jpg", "img/2664713518/p05.jpg", "img/2664713518/p06.jpg", "img/2664713518/p07.jpg", "img/2664713518/p08.jpg", "img/2664713518/p09.jpg", "img/2664713518/p10.jpg"], "ref": "", "plans": ["img/2664713518/plan03.jpg", "img/2664713518/plan02.jpg", "img/2664713518/plan01.jpg"], "notes": ["Fully renovated", "Extended balconies", "Largest layout · dressing room", "Southwest-facing, sunny", "1 A/C · landlord adds 1 more", "24h security · CCTV", "Sinhaeundae Stn 8 min walk", "Easy parking", "Schools nearby", "Deposit negotiable"], "asof": "Dec 17, 2026", "n": 11}, {"id": "2663644515", "area": "J", "name_en": "LG Apt", "name_ko": "LG", "dong": "109", "addr_en": "Jwa-dong", "deposit": 50000000, "rent": 2000000, "maint": 400000, "floor": ["Low floor", "1–8F of 24"], "ex": 162.27, "rooms": 5, "baths": 2, "movein": ["Now", ""], "lat": 35.181153, "lng": 129.174714, "photos": ["img/2663644515/ref01.jpg", "img/2663644515/ref02.jpg", "img/2663644515/ref03.jpg", "img/2663644515/ref04.jpg", "img/2663644515/ref05.jpg", "img/2663644515/ref06.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2663644515/plan03.jpg", "img/2663644515/plan02.jpg", "img/2663644515/plan01.jpg"], "notes": ["Move-in date negotiable", "Owner-occupied · fully renovated", "Building by complex entrance", "Near Sangdang Elementary", "Near Sinhaeundae Stn", "Near large sports center"], "asof": "Dec 17, 2026", "n": 12}, {"id": "2667988648", "area": "D", "name_en": "Daeyeon Hillstate Prugio", "name_ko": "대연힐스테이트푸르지오", "dong": "111", "addr_en": "Daeyeon-dong", "deposit": 50000000, "rent": 2100000, "maint": 230000, "floor": ["Low floor", "1–11F of 34"], "ex": 99.51, "rooms": 3, "baths": 2, "movein": ["Now", "negotiable"], "lat": 35.14411, "lng": 129.09844, "photos": ["img/2667988648/ref02.jpg", "img/2667988648/ref04.jpg", "img/2667988648/ref05.jpg", "img/2667988648/ref06.jpg"], "ref": "Same complex & layout, different unit (remodelled)", "plans": ["img/2667988648/plan03.jpg", "img/2667988648/plan02.jpg", "img/2667988648/plan01.jpg"], "notes": ["Tower-type layout", "Windows on two sides", "Garden view", "New wallpaper before move-in"], "asof": "Dec 17, 2026", "n": 13}, {"id": "2668211563", "area": "D", "name_en": "The J", "name_ko": "더제이", "dong": "1", "addr_en": "Daeyeon-dong", "deposit": 30000000, "rent": 1500000, "maint": 100000, "floor": ["15F", "of 15"], "ex": 102.63, "rooms": 3, "baths": 2, "movein": ["Now", ""], "lat": 35.135605, "lng": 129.091263, "photos": ["img/2668211563/p01.jpg", "img/2668211563/p02.jpg", "img/2668211563/p03.jpg", "img/2668211563/p04.jpg", "img/2668211563/p05.jpg", "img/2668211563/p06.jpg", "img/2668211563/p07.jpg", "img/2668211563/p08.jpg", "img/2668211563/p09.jpg", "img/2668211563/p10.jpg", "img/2668211563/p11.jpg", "img/2668211563/p12.jpg"], "ref": "", "plans": [], "notes": ["Officetel penthouse", "Separate elevator", "Kitchen island · balcony", "Spacious apartment-style layout", "System A/C in every room", "South-facing, open outlook", "Price negotiable"], "asof": "Dec 17, 2026", "n": 14}, {"id": "2667558936", "area": "D", "name_en": "Samik Beach Town", "name_ko": "삼익비치타운", "dong": "301", "addr_en": "Namcheon-dong", "deposit": 20000000, "rent": 700000, "maint": 280000, "floor": ["High floor", "9F+ of 12"], "ex": 84.83, "rooms": 3, "baths": 1, "movein": ["Now", ""], "lat": 35.145794, "lng": 129.116716, "photos": ["img/2667558936/p01.jpg", "img/2667558936/p02.jpg", "img/2667558936/p03.jpg", "img/2667558936/p04.jpg", "img/2667558936/p05.jpg"], "ref": "", "plans": ["img/2667558936/plan01.jpg"], "notes": ["Fully renovated", "Beachfront row · sea view", "Bright", "Memo: move-in from Jan 15", "Built 1979 · rebuild planned"], "asof": "Dec 17, 2026", "n": 15}, {"id": "2667030239", "area": "D", "name_en": "Samik Beach Town", "name_ko": "삼익비치타운", "dong": "203", "addr_en": "Namcheon-dong", "deposit": 10000000, "rent": 700000, "maint": 500000, "floor": ["High floor", "9F+ of 12"], "ex": 131.27, "rooms": 4, "baths": 2, "movein": ["Now", ""], "lat": 35.14497, "lng": 129.11554, "photos": [], "ref": "", "plans": ["img/2667030239/plan03.jpg", "img/2667030239/plan02.jpg", "img/2667030239/plan01.jpg"], "notes": ["Renovated", "Prime floor · well ventilated", "Next to Gwangalli Beach & trail", "Subway Line 2 ≤10 min walk", "Elementary school in complex", "Built 1979 · rebuild planned", "Memo: move-in in February"], "asof": "Dec 17, 2026", "n": 16}, {"id": "2668121920", "area": "D", "name_en": "Samik Beach Town", "name_ko": "삼익비치타운", "dong": "315", "addr_en": "Namcheon-dong", "deposit": 20000000, "rent": 1000000, "maint": 380000, "floor": ["High floor", "9F+ of 12"], "ex": 148.2, "rooms": 5, "baths": 2, "movein": ["Now", "negotiable"], "lat": 35.140565, "lng": 129.116587, "photos": ["img/2668121920/ref01.jpg", "img/2668121920/ref02.jpg", "img/2668121920/ref03.jpg", "img/2668121920/ref04.jpg", "img/2668121920/ref05.jpg", "img/2668121920/ref06.jpg", "img/2668121920/ref07.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2668121920/plan03.jpg", "img/2668121920/plan02.jpg", "img/2668121920/plan01.jpg"], "notes": ["Open sea view", "Fully renovated", "Individual boiler installed", "Built 1979 · rebuild planned"], "asof": "Dec 17, 2026", "n": 17}, {"id": "2668310829", "area": "D", "name_en": "New Beach Apt", "name_ko": "뉴비치", "dong": "501", "addr_en": "Namcheon-dong", "deposit": 50000000, "rent": 1600000, "maint": 300000, "floor": ["Mid floor", "6–10F of 15"], "ex": 145.05, "rooms": 4, "baths": 2, "movein": ["Late Jan 2027", "negotiable"], "lat": 35.138334, "lng": 129.112123, "photos": ["img/2668310829/ref01.jpg", "img/2668310829/ref02.jpg", "img/2668310829/ref03.jpg", "img/2668310829/ref04.jpg", "img/2668310829/ref05.jpg"], "ref": "Same complex & layout, different unit (remodelled)", "plans": ["img/2668310829/plan03.jpg", "img/2668310829/plan02.jpg", "img/2668310829/plan01.jpg"], "notes": ["Partly renovated", "Bright and clean", "Great local amenities"], "asof": "Dec 17, 2026", "n": 18}, {"id": "2664847251", "area": "D", "name_en": "Daeyeon Hillstate Prugio", "name_ko": "대연힐스테이트푸르지오", "dong": "101", "addr_en": "Daeyeon-dong", "deposit": 50000000, "rent": 2500000, "maint": 200000, "floor": ["Low floor", "1–11F of 35"], "ex": 102.14, "rooms": 3, "baths": 2, "movein": ["Late Feb 2027", "negotiable"], "lat": 35.141466, "lng": 129.100764, "photos": ["img/2664847251/ref01.jpg", "img/2664847251/ref02.jpg", "img/2664847251/ref03.jpg", "img/2664847251/ref04.jpg", "img/2664847251/ref05.jpg", "img/2664847251/ref06.jpg"], "ref": "Same complex & layout, different unit", "plans": ["img/2664847251/plan03.jpg", "img/2664847251/plan02.jpg", "img/2664847251/plan01.jpg"], "notes": ["South-facing, dual-aspect", "Excellent natural light", "Bonus alpha room", "Pretty garden view", "Deposit/rent mix adjustable", "Elementary school in complex", "Near Line 2 & Gwangan Bridge"], "asof": "Dec 17, 2026", "n": 19}];</script>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=13ed94de05d6fc0b34c2e1e2e3311ffa&autoload=false"></script>
+<script>
+const $=id=>document.getElementById(id),sheet=$('sheet');
+const CHIP={J:'Jangsan',D:'Daeyeon'};
+// ₩50,000,000 -> ₩50M, ₩2,400,000 -> ₩2.4M, ₩110,089 -> ₩110K
+const won=n=>n>=1e6?'₩'+ +(n/1e6).toFixed(2)+'M':'₩'+Math.round(n/1e3)+'K';
+const sqft=m=>Math.round(m*10.7639).toLocaleString('en-US');
+let map,cur=-1,pins=[];
+const mobile=()=>innerWidth<800;
+const tile=(label,v)=>'<div><small>'+label+'</small><b>'+v+'</b></div>';
+
+function focusPin(i){
+  const pos=new kakao.maps.LatLng(L[i].lat,L[i].lng);
+  if(!mobile()){map.panTo(pos);return}
+  // keep the pin in the part of the map the sheet does not cover
+  const pr=map.getProjection(),pt=pr.containerPointFromCoords(pos);
+  pt.y+=innerHeight*.62/2-30;map.panTo(pr.coordsFromContainerPoint(pt));
+}
+function strip(imgs,cls){return '<div class="strip '+cls+'">'+imgs.map((s,k)=>'<img loading="lazy" src="'+s+'" data-k="'+k+'" alt="">').join('')+'</div>'}
+function closeSheet(){sheet.className='';cur=-1;pins.forEach(p=>p.el.classList.remove('on'))}
+function select(i){
+  cur=i;const d=L[i];
+  pins.forEach((p,k)=>{p.el.classList.toggle('on',k===i);p.ov.setZIndex(k===i?10:1)});
+  sheet.className='open '+d.area;
+  $('hd').innerHTML='<div class="t"><h2><span class="num">'+d.n+'</span>'+d.name_en+'</h2><div class="ko">'+d.name_ko+' '+d.dong+'동 · '+d.addr_en+'</div></div>'+
+    '<div class="nav"><button data-go="-1" aria-label="Previous">‹</button><button data-go="1" aria-label="Next">›</button><button data-go="0" aria-label="Close">×</button></div>';
+  $('body').innerHTML=
+   '<div class="g g3 price">'+tile('Deposit',won(d.deposit))+'<div class="rent"><small>Rent / mo</small><b>'+won(d.rent)+'</b></div>'+tile('Maint. / mo',d.maint?won(d.maint):'—')+'</div>'+
+   '<div class="g g3">'+tile('Building',d.dong)+tile(d.floor[1],d.floor[0])+tile(sqft(d.ex)+' sq ft',d.ex+' m²')+'</div>'+
+   '<div class="g g2">'+tile('Rooms',d.rooms+' bed · '+d.baths+' bath')+tile('Move-in'+(d.movein[1]?' · '+d.movein[1]:''),d.movein[0])+'</div>'+
+   (d.photos.length?(d.ref?'<div class="ref">Reference · '+d.ref+'</div>':'')+strip(d.photos,'ph'):'')+
+   (d.plans.length?strip(d.plans,'plan'):'')+
+   (d.notes.length?'<div class="tags">'+d.notes.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+
+   '<a class="kakao" target="_blank" rel="noopener" href="https://map.kakao.com/link/map/'+encodeURIComponent(d.name_ko+' '+d.dong+'동')+','+d.lat+','+d.lng+'">KakaoMap</a>'+
+   '<p class="foot">No. '+d.id+' · '+d.asof+'</p>';
+  $('body').scrollTop=0;focusPin(i);
+}
+function showList(){
+  closeSheet();sheet.className='open';
+  $('hd').innerHTML='<div class="t"><h2>All listings</h2></div><div class="nav"><button data-go="0" aria-label="Close">×</button></div>';
+  $('body').innerHTML=L.map((d,i)=>'<div class="row '+d.area+'" data-i="'+i+'"><span class="num">'+d.n+'</span><span class="m"><b>'+d.name_en+'</b><small>'+d.ex+' m² · '+d.rooms+' bed · '+d.baths+' bath</small></span><span class="p">'+won(d.rent)+'<small>'+won(d.deposit)+'</small></span></div>').join('');
+}
+function fit(a){
+  const b=new kakao.maps.LatLngBounds();L.forEach(d=>{if(!a||d.area===a)b.extend(new kakao.maps.LatLng(d.lat,d.lng))});
+  map.setBounds(b,90,50,60,50);
+}
+function lightbox(imgs,k){
+  $('lbs').innerHTML=imgs.map(s=>'<div><img src="'+s+'" alt=""></div>').join('');
+  $('lb').classList.add('open');const box=$('lbs');box.scrollLeft=box.clientWidth*k;
+  const upd=()=>{$('lbn').textContent=(Math.round(box.scrollLeft/box.clientWidth)+1)+' / '+imgs.length};box.onscroll=upd;upd();
+}
+$('lbx').onclick=()=>$('lb').classList.remove('open');
+$('grip').onclick=()=>sheet.classList.toggle('full');
+$('hd').onclick=e=>{const g=e.target.dataset.go;if(g===undefined)return;
+  if(g==='0')closeSheet();else select((cur+ +g+L.length)%L.length)};
+$('body').onclick=e=>{
+  const r=e.target.closest('.row');if(r)return select(+r.dataset.i);
+  if(e.target.tagName==='IMG'&&cur>=0){const d=L[cur];lightbox(e.target.parentNode.classList.contains('plan')?d.plans:d.photos,+e.target.dataset.k)}};
+
+kakao.maps.load(()=>{
+  map=new kakao.maps.Map($('map'),{center:new kakao.maps.LatLng(L[0].lat,L[0].lng),level:7});
+  L.forEach((d,i)=>{
+    const el=document.createElement('div');el.className='pin '+d.area;el.innerHTML='<i>'+d.n+'</i>'+won(d.rent);
+    el.onclick=()=>select(i);
+    const ov=new kakao.maps.CustomOverlay({position:new kakao.maps.LatLng(d.lat,d.lng),content:el,yAnchor:1.25,zIndex:1});ov.setMap(map);
+    pins.push({el,ov});
+  });
+  const nJ=L.filter(d=>d.area==='J').length,nD=L.length-nJ;
+  $('chips').innerHTML='<button data-a="">All '+L.length+'</button><button data-a="J" class="J"><span class="dot"></span>'+CHIP.J+' '+nJ+'</button><button data-a="D" class="D"><span class="dot"></span>'+CHIP.D+' '+nD+'</button><button data-a="list">☰ List</button>';
+  $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='list')return showList();
+    [...$('chips').children].forEach(x=>x.classList.toggle('on',x===b));
+    closeSheet();fit(a)};
+  $('chips').firstChild.classList.add('on');fit('');
+});
+</script>
+</body></html>
